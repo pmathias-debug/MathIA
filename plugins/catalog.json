@@ -1,0 +1,20 @@
+[
+  {
+    "id": "calculator",
+    "name": "Calculadora",
+    "description": "Realiza operaciones básicas.",
+    "enabledByDefault": true
+  },
+  {
+    "id": "graphing",
+    "name": "Graficador",
+    "description": "Representa funciones matemáticas.",
+    "enabledByDefault": false
+  },
+  {
+    "id": "notes",
+    "name": "Notas",
+    "description": "Guarda notas de trabajo.",
+    "enabledByDefault": false
+  }
+]

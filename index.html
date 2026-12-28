@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202020">
+
+  <title>MathIA</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+
+  <script src="./js/plugins.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <div class="brand">MathIA</div>
+
+    <nav aria-label="Navegación principal">
+      <button type="button" data-page="chat">
+        <svg class="nav-icon" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Nuevo chat
+      </button>
+
+      <button type="button" data-page="plugins">
+        <svg class="nav-icon" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="2"/>
+        </svg>
+        Complementos
+      </button>
+
+      <button type="button" data-page="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M4 7h10m4 0h2M4 17h2m4 0h10"/>
+          <circle cx="16" cy="7" r="2"/>
+          <circle cx="8" cy="17" r="2"/>
+        </svg>
+        Configuración
+      </button>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="chat" class="page">
+      <h1>¿En qué trabajamos?</h1>
+      <p>Tu espacio de trabajo en MathIA.</p>
+
+      <form id="chat-form">
+        <label for="message">Mensaje</label>
+        <textarea id="message" name="message" rows="4"
+                  placeholder="Escribe tu mensaje..."
+                  required></textarea>
+        <button type="submit">Enviar</button>
+      </form>
+
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="plugins" class="page" hidden>
+      <h1>Complementos</h1>
+      <p>Activa las herramientas de MathIA.</p>
+      <div id="plugin-list"></div>
+    </section>
+
+    <section id="settings" class="page" hidden>
+      <h1>Apariencia</h1>
+
+      <label for="tone">Tono de blanco a negro</label>
+      <input id="tone" type="range" min="0" max="100" value="85">
+      <div class="ends">
+        <span>Blanco</span>
+        <span>Negro</span>
+      </div>
+
+      <label for="accent">Color de acento</label>
+      <input id="accent" type="color" value="#24b6a3">
+    </section>
+  </main>
+</body>
+</html>
