@@ -93,7 +93,6 @@ function setSignedIn(session) {
     historyLoadId++;
     conversation.replaceChildren();
   }
-  $("#user-bar").hidden = true;
 }
 
 function openAuth(mode) {
