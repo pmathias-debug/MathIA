@@ -39,3 +39,21 @@
 .sidebar-guest{margin-top:auto;padding:18px 8px 4px;display:flex;align-items:center;gap:9px;font-size:.76rem;opacity:.6}
 #user-bar{display:none!important}
 @media(max-width:650px){#chat.page{height:calc(100dvh - 110px);min-height:420px}.chat-composer{border-radius:19px;padding:9px}.chat-message{width:94%}#app-sidebar{min-height:auto}.sidebar-account{margin-top:14px}.sidebar-guest{display:none}}
+
+/* Composer de MathIA y controles de audio */
+.chat-composer{gap:10px}
+.chat-composer textarea{font:inherit;font-size:.96rem;min-height:30px}
+.chat-composer textarea::placeholder{content:"";color:color-mix(in srgb,var(--fg) 48%,transparent)}
+.composer-icon:disabled{opacity:.35;cursor:not-allowed}
+.message-audio{margin-top:4px;width:max-content;cursor:pointer}
+.message-audio:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.send-spinner{width:18px;height:18px;border:2px solid #09211d66;border-top-color:#09211d;border-radius:50%;animation:mathia-spin .7s linear infinite}
+@keyframes mathia-spin{to{transform:rotate(360deg)}}
+#profile-name-input{width:100%;padding:12px 14px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:11px;background:var(--bg);color:var(--fg)}
+#save-profile-name{width:max-content;background:var(--accent);border-color:var(--accent);color:#09211d;font-weight:650}
+#profile-settings-status{font-size:.82rem;color:var(--accent);min-height:1.2em}
+#profile-settings-status:empty{display:none}
+#app-sidebar .sidebar-account{flex:0 0 auto}
+#app-sidebar .profile-card{min-width:0}
+#app-sidebar .profile-card img{object-fit:cover}
+@media(max-width:650px){#app-sidebar .sidebar-account{display:grid;grid-template-columns:1fr 1fr}.profile-card{grid-column:1/-1}.sidebar-guest{display:flex}}
