@@ -35,12 +35,6 @@ topLoginButton.addEventListener("click", () => {
   authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
-topSignupButton.addEventListener("click", () => {
-  authPanel.hidden = false;
-  authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
-  authEmail.focus();
-});
-
 function showMessage(text, kind = "assistant") {
   const article = document.createElement("article");
   article.className = `chat-message chat-message-${kind}`;
