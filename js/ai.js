@@ -13,6 +13,7 @@ const passwordStrengthPanel = document.querySelector("#password-strength");
 const authTitle = document.querySelector("#auth-title");
 const authSubmitButton = document.querySelector("#auth-submit-button");
 let authMode = "signin";
+let currentSession = null;
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
 const topLoginButton = document.querySelector("#top-login-button");
@@ -79,6 +80,7 @@ function setAuthMode(mode) {
 setAuthMode("signin");
 
 function setSignedIn(session) {
+  currentSession = session;
   const user = session?.user;
   const signedIn = Boolean(user && !user.is_anonymous);
 
@@ -201,6 +203,14 @@ chatForm.addEventListener("submit", async event => {
   const message = messageInput.value.trim();
   if (!message) return;
 
+  if (!currentSession?.user || currentSession.user.is_anonymous) {
+    status.textContent = "Puedes explorar MathIA. Para enviar mensajes, inicia sesión o regístrate.";
+    authPanel.hidden = false;
+    setAuthMode("signin");
+    authEmail.focus();
+    return;
+  }
+
   sendButton.disabled = true;
   sendButton.textContent = "Pensando...";
   status.textContent = "MathIA está preparando una respuesta.";
@@ -231,16 +241,5 @@ chatForm.addEventListener("submit", async event => {
 });
 
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session));
-
 const { data: { session } } = await supabase.auth.getSession();
-if (session) {
-  setSignedIn(session);
-} else {
-  // Crear una sesión anónima para que el chat pueda funcionar sin registro.
-  const { data, error } = await supabase.auth.signInAnonymously();
-  setSignedIn(data?.session ?? null);
-  if (error) {
-    console.error("No se pudo iniciar la sesión de invitado:", error.message);
-    status.textContent = "No se pudo iniciar el modo invitado. Inténtalo de nuevo más tarde.";
-  }
-}
+setSignedIn(session);
