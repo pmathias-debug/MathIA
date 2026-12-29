@@ -9,9 +9,11 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/sidebar.css">
+  <link rel="stylesheet" href="./css/auth.css">
   <script src="./js/plugins.js" defer></script>
   <script src="./js/sidebar.js" defer></script>
   <script src="./js/app.js" defer></script>
+  <script type="module" src="./js/ai.js"></script>
 </head>
 <body>
   <aside id="app-sidebar" aria-label="Barra lateral">
@@ -47,7 +49,31 @@
       <span class="topbar-label">Espacio de trabajo</span>
     </header>
 
-    <section id="chat" class="page">
+    <section id="auth-panel" class="auth-panel" aria-labelledby="auth-title">
+      <div class="auth-copy">
+        <span class="eyebrow">CUENTA MATHIA</span>
+        <h2 id="auth-title">Inicia sesión para continuar</h2>
+        <p>Tu cuenta protege el acceso al asistente y a tus conversaciones.</p>
+      </div>
+      <form id="auth-form">
+        <label for="auth-email">Correo electrónico</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+        <label for="auth-password">Contraseña</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+        <div class="auth-actions">
+          <button type="submit" data-auth-action="signin">Iniciar sesión</button>
+          <button type="button" class="secondary-button" id="signup-button">Crear cuenta</button>
+        </div>
+        <p id="auth-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div id="user-bar" class="user-bar" hidden>
+      <span id="user-email"></span>
+      <button id="signout-button" type="button" class="secondary-button">Cerrar sesión</button>
+    </div>
+
+    <section id="chat" class="page" hidden>
       <div class="page-heading">
         <span class="eyebrow">MATHIA WORKSPACE</span>
         <h1>¿En qué trabajamos?</h1>
@@ -56,8 +82,9 @@
       <form id="chat-form">
         <label for="message">Mensaje</label>
         <textarea id="message" name="message" rows="4" placeholder="Escribe tu mensaje..." required></textarea>
-        <div class="form-footer"><span class="helper-text">Tu mensaje se guarda en este navegador.</span><button type="submit">Enviar <span aria-hidden="true">↗</span></button></div>
+        <div class="form-footer"><span class="helper-text">La respuesta se genera con MathIA.</span><button type="submit" id="send-button">Enviar <span aria-hidden="true">↗</span></button></div>
       </form>
+      <div id="conversation" class="conversation" aria-live="polite"></div>
       <p id="status" role="status" aria-live="polite"></p>
     </section>
 
