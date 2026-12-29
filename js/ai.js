@@ -14,6 +14,8 @@ const authTitle = document.querySelector("#auth-title");
 const authSubmitButton = document.querySelector("#auth-submit-button");
 let authMode = "signin";
 let currentSession = null;
+let historyUserId = null;
+let historyLoadId = 0;
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
 const githubLoginButton = document.querySelector("#github-login-button");
@@ -93,8 +95,17 @@ function setSignedIn(session) {
   userEmail.textContent = signedIn ? user.email ?? "Sesión activa" : "";
 
   // El formulario solo aparece cuando el visitante pulsa un botón de cuenta.
-  if (signedIn) authPanel.hidden = true;
-  if (!signedIn) conversation.replaceChildren();
+  if (signedIn) {
+    authPanel.hidden = true;
+    if (historyUserId !== user.id) {
+      historyUserId = user.id;
+      loadChatHistory(user.id);
+    }
+  } else {
+    historyUserId = null;
+    historyLoadId++;
+    conversation.replaceChildren();
+  }
 }
 
 topLoginButton.addEventListener("click", () => {
@@ -114,6 +125,32 @@ function showMessage(text, kind = "assistant") {
   article.append(label, content);
   conversation.append(article);
   article.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+async function loadChatHistory(userId) {
+  const loadId = ++historyLoadId;
+  status.textContent = "Cargando tus conversaciones...";
+
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select("role, content")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (loadId !== historyLoadId || historyUserId !== userId) return;
+
+  if (error) {
+    console.error("No se pudo cargar el historial:", error.message);
+    status.textContent = "No se pudo cargar el historial. Puedes seguir usando MathIA.";
+    return;
+  }
+
+  conversation.replaceChildren();
+  (data ?? []).reverse().forEach(item => {
+    showMessage(item.content, item.role === "user" ? "user" : "assistant");
+  });
+  status.textContent = "";
 }
 
 authForm.addEventListener("submit", async event => {
