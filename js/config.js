@@ -6,7 +6,7 @@ export const MATHIA_CONFIG = {
   supabase: {
     url: "https://hpzubayjcinnzaeyflqn.supabase.co",
     // La clave pública se configurará después.
-    publishableKey: ""
+    publishableKey: "sb_publishable_XvqSI41PmQtQX3IIt6q3aA_JHs_EC2g"
   },
 
   ai: {
