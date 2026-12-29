@@ -79,12 +79,17 @@ function setAuthMode(mode) {
 setAuthMode("signin");
 
 function setSignedIn(session) {
-  const signedIn = Boolean(session?.user);
-  authPanel.hidden = signedIn;
+  const user = session?.user;
+  const signedIn = Boolean(user && !user.is_anonymous);
+
+  // El chat permanece disponible también para visitantes.
+  chatSection.hidden = false;
   userBar.hidden = !signedIn;
   accountActions.hidden = signedIn;
-  chatSection.hidden = !signedIn;
-  userEmail.textContent = signedIn ? session.user.email ?? "Sesión activa" : "";
+  userEmail.textContent = signedIn ? user.email ?? "Sesión activa" : "";
+
+  // El formulario solo aparece cuando el visitante pulsa un botón de cuenta.
+  if (signedIn) authPanel.hidden = true;
   if (!signedIn) conversation.replaceChildren();
 }
 
@@ -226,5 +231,16 @@ chatForm.addEventListener("submit", async event => {
 });
 
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session));
+
 const { data: { session } } = await supabase.auth.getSession();
-setSignedIn(session);
+if (session) {
+  setSignedIn(session);
+} else {
+  // Crear una sesión anónima para que el chat pueda funcionar sin registro.
+  const { data, error } = await supabase.auth.signInAnonymously();
+  setSignedIn(data?.session ?? null);
+  if (error) {
+    console.error("No se pudo iniciar la sesión de invitado:", error.message);
+    status.textContent = "No se pudo iniciar el modo invitado. Inténtalo de nuevo más tarde.";
+  }
+}
