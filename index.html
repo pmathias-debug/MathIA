@@ -66,6 +66,13 @@
         <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
         <label for="auth-password">Contraseña</label>
         <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+        <div class="password-strength" id="password-strength" aria-live="polite">
+          <div class="password-strength-track" role="meter" aria-label="Seguridad de la contraseña" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="password-meter">
+            <span class="password-strength-fill" id="password-strength-fill"></span>
+            <span class="password-strength-marker" id="password-strength-marker"></span>
+          </div>
+          <span id="password-strength-label">Seguridad de la contraseña</span>
+        </div>
         <div class="auth-actions">
           <button type="submit" data-auth-action="signin">Iniciar sesión</button>
           <button type="button" class="secondary-button" id="signup-button">Crear cuenta</button>
