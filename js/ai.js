@@ -180,25 +180,29 @@ async function createAccount() {
     ? "¡Cuenta creada exitosamente! Ahora inicia sesión con tu correo y contraseña."
     : "¡Cuenta creada exitosamente! Revisa tu correo para confirmar el registro y después inicia sesión.";
 }
-githubLoginButton.addEventListener("click", async () => {
-  githubLoginButton.disabled = true;
-  authStatus.textContent = "Conectando con GitHub...";
+if (githubLoginButton) {
+  githubLoginButton.addEventListener("click", async () => {
+    githubLoginButton.disabled = true;
+    authStatus.textContent = "Conectando con GitHub...";
 
-  try {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "github",
-      options: {
-        redirectTo: window.location.origin + window.location.pathname
-      }
-    });
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "github",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
 
-    if (error) throw error;
-  } catch (error) {
-    console.error("Error al iniciar sesión con GitHub:", error);
-    authStatus.textContent = "No se pudo conectar con GitHub. Comprueba que el proveedor esté habilitado en Supabase.";
-    githubLoginButton.disabled = false;
-  }
-});
+      if (error) throw error;
+    } catch (error) {
+      console.error("Error al iniciar sesión con GitHub:", error);
+      authStatus.textContent = "No se pudo conectar con GitHub. Comprueba que el proveedor esté habilitado en Supabase.";
+      githubLoginButton.disabled = false;
+    }
+  });
+} else {
+  console.warn("MathIA: no se encontró el botón #github-login-button en esta página.");
+}
 
 signupButton.addEventListener("click", () => {
   setAuthMode(authMode === "signup" ? "signin" : "signup");
