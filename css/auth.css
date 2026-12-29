@@ -47,3 +47,19 @@
 @media (prefers-reduced-motion:reduce) {
   .password-strength-fill,.password-strength-marker { transition:none; }
 }
+
+
+/* Mostrar u ocultar contraseña */
+.password-input-wrap { position:relative; width:100%; }
+.password-input-wrap input { padding-right:48px; }
+.password-visibility {
+  position:absolute; top:50%; right:10px; transform:translateY(-50%);
+  display:grid; place-items:center; width:32px; height:32px; padding:5px;
+  border:0; border-radius:8px; background:transparent; color:var(--muted,#aaa);
+  cursor:pointer;
+}
+.password-visibility:hover { color:var(--accent); background:rgba(128,128,128,.12); }
+.password-visibility svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.password-visibility .eye-closed { display:none; }
+.password-visibility[aria-pressed="true"] .eye-open { display:none; }
+.password-visibility[aria-pressed="true"] .eye-closed { display:block; }
