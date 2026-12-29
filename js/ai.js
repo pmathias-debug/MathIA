@@ -139,15 +139,23 @@ async function createAccount() {
     return;
   }
 
+  // Después del registro, dejar al usuario en la pantalla de inicio de sesión.
+  // Si Supabase inició la sesión automáticamente, la cerramos para respetar ese flujo.
   if (data.session) {
-    authStatus.textContent = "";
-    authForm.reset();
-    setSignedIn(data.session);
-  } else {
-    authStatus.textContent = "Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.";
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      console.error("La cuenta se creó, pero no se pudo cerrar la sesión automática:", signOutError.message);
+    }
   }
-}
 
+  setSignedIn(null);
+  authPassword.value = "";
+  setAuthMode("signin");
+  authEmail.value = email;
+  authStatus.textContent = data.session
+    ? "¡Cuenta creada exitosamente! Ahora inicia sesión con tu correo y contraseña."
+    : "¡Cuenta creada exitosamente! Revisa tu correo para confirmar el registro y después inicia sesión.";
+}
 signupButton.addEventListener("click", () => {
   setAuthMode(authMode === "signup" ? "signin" : "signup");
 });
