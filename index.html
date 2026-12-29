@@ -108,16 +108,13 @@
       </button>
     </section>
 
-    <div id="user-bar" class="user-bar" hidden>
-      <span id="user-email"></span>
-      <button id="signout-button" type="button" class="secondary-button">Cerrar sesión</button>
-    </div>
+    
 
     <section id="chat" class="page" hidden>
       <div class="chat-welcome" id="chat-welcome"><span class="eyebrow">TU ASISTENTE INTELIGENTE</span><h1>¿Qué vamos a crear hoy?</h1><p>Pregunta, aprende y convierte tus ideas en proyectos.</p></div>
       <div id="conversation" class="conversation" aria-live="polite"></div>
       <p id="status" class="chat-status" role="status" aria-live="polite"></p>
-      <form id="chat-form" class="chat-composer"><textarea id="message" name="message" rows="1" placeholder="escribele a mathia" aria-label="escribele a mathia" required></textarea><div class="composer-actions"><button type="button" id="voice-input-button" class="composer-icon" aria-label="Dictar mensaje" title="Dictar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg></button><button type="submit" id="send-button" class="send-button" aria-label="Enviar mensaje" title="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button></div></form>
+      <form id="chat-form" class="chat-composer"><textarea id="message" name="message" rows="1" placeholder="Pregunta a MathIA" aria-label="Pregunta a MathIA" required></textarea><div class="composer-actions"><button type="button" id="voice-input-button" class="composer-icon" aria-label="Dictar mensaje" title="Dictar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg></button><button type="submit" id="send-button" class="send-button" aria-label="Enviar mensaje" title="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button></div></form>
     </section>
 
     <section id="plugins" class="page" hidden>
@@ -128,6 +125,10 @@
     <section id="settings" class="page" hidden>
       <div class="page-heading"><span class="eyebrow">PERSONALIZACIÓN</span><h1>Apariencia</h1><p>Ajusta el aspecto de tu espacio de trabajo.</p></div>
       <div class="settings-panel">
+        <label for="profile-name-input">Nombre de perfil</label>
+        <input id="profile-name-input" type="text" maxlength="40" placeholder="Tu nombre">
+        <button id="save-profile-name" type="button">Guardar nombre</button>
+        <p id="profile-settings-status" role="status"></p>
         <label for="tone">Tono de blanco a negro</label>
         <input id="tone" type="range" min="0" max="100" value="85">
         <div class="ends"><span>Blanco</span><span>Negro</span></div>
