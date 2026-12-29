@@ -8,6 +8,10 @@ const passwordMeter = document.querySelector("#password-meter");
 const passwordStrengthFill = document.querySelector("#password-strength-fill");
 const passwordStrengthMarker = document.querySelector("#password-strength-marker");
 const passwordStrengthLabel = document.querySelector("#password-strength-label");
+const passwordStrengthPanel = document.querySelector("#password-strength");
+const authTitle = document.querySelector("#auth-title");
+const authSubmitButton = document.querySelector("#auth-submit-button");
+let authMode = "signin";
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
 const topLoginButton = document.querySelector("#top-login-button");
@@ -48,6 +52,22 @@ function updatePasswordStrength() {
 authPassword.addEventListener("input", updatePasswordStrength);
 updatePasswordStrength();
 
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === "signup";
+  authTitle.textContent = registering ? "Crear tu cuenta de MathIA" : "Inicia sesión para continuar";
+  authSubmitButton.textContent = registering ? "Registrarme" : "Iniciar sesión";
+  signupButton.textContent = registering ? "Ya tengo cuenta" : "Crear cuenta";
+  passwordStrengthPanel.hidden = !registering;
+  authPassword.autocomplete = registering ? "new-password" : "current-password";
+  authStatus.textContent = registering
+    ? "Elige una contraseña y revisa su indicador de seguridad."
+    : "";
+  updatePasswordStrength();
+}
+
+setAuthMode("signin");
+
 function setSignedIn(session) {
   const signedIn = Boolean(session?.user);
   authPanel.hidden = signedIn;
@@ -60,6 +80,7 @@ function setSignedIn(session) {
 
 topLoginButton.addEventListener("click", () => {
   authPanel.hidden = false;
+  setAuthMode("signin");
   authEmail.focus();
   authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
 });
@@ -78,6 +99,11 @@ function showMessage(text, kind = "assistant") {
 
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
+  if (authMode === "signup") {
+    await createAccount();
+    return;
+  }
+
   authStatus.textContent = "Verificando cuenta...";
   const email = authEmail.value.trim();
   const password = authPassword.value;
@@ -91,6 +117,7 @@ authForm.addEventListener("submit", async event => {
 
   authStatus.textContent = "";
   authForm.reset();
+  setAuthMode("signin");
   setSignedIn(data.session);
 });
 
@@ -121,10 +148,13 @@ async function createAccount() {
   }
 }
 
-signupButton.addEventListener("click", createAccount);
+signupButton.addEventListener("click", () => {
+  setAuthMode(authMode === "signup" ? "signin" : "signup");
+});
+
 topSignupButton.addEventListener("click", () => {
   authPanel.hidden = false;
-  authStatus.textContent = "Completa el correo y la contraseña; después pulsa Crear cuenta.";
+  setAuthMode("signup");
   authEmail.focus();
   authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
 });
