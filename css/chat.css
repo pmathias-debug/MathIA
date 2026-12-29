@@ -1,0 +1,41 @@
+#chat.page{position:relative;display:flex;flex-direction:column;width:100%;max-width:980px;height:calc(100dvh - 132px);min-height:520px;margin:0 auto;padding-bottom:0;gap:0}
+.chat-welcome{margin:auto 0 24px;text-align:center;display:grid;gap:12px;justify-items:center}
+.chat-welcome h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.7px}
+.chat-welcome p{color:color-mix(in srgb,var(--fg) 58%,transparent)}
+.conversation{width:100%;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:12px 4px 24px;scroll-behavior:smooth}
+.chat-message{width:min(88%,760px);display:flex;flex-direction:column;gap:7px;padding:17px 19px;border:1px solid color-mix(in srgb,var(--fg) 9%,transparent);border-radius:18px;background:var(--panel);line-height:1.65;overflow-wrap:anywhere}
+.chat-message strong{font-size:.76rem;color:var(--accent);letter-spacing:.04em}
+.chat-message p{white-space:pre-wrap}
+.chat-message-user{align-self:flex-end;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
+.chat-message-assistant{align-self:flex-start}
+.chat-status{min-height:0;color:color-mix(in srgb,var(--fg) 60%,transparent);font-size:.82rem;padding:0 8px}
+.chat-status:empty{display:none}
+.chat-composer{position:sticky;bottom:0;z-index:3;width:100%;margin:14px auto 0;padding:12px 14px;display:flex;align-items:flex-end;gap:12px;border:1px solid color-mix(in srgb,var(--fg) 14%,transparent);border-radius:23px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 12px 42px #0003;backdrop-filter:blur(18px)}
+.chat-composer textarea{flex:1;min-height:28px;max-height:180px;padding:10px 8px;resize:none;border:0;outline:0;background:transparent;color:var(--fg);line-height:1.5}
+.chat-composer textarea:focus-visible{outline:0}
+.chat-composer textarea::placeholder{color:color-mix(in srgb,var(--fg) 42%,transparent)}
+.composer-actions{display:flex;align-items:center;gap:8px}
+.composer-icon,.send-button{width:42px;height:42px;display:grid;place-items:center;padding:0;border-radius:14px}
+.composer-icon{background:transparent;border-color:color-mix(in srgb,var(--fg) 13%,transparent);color:var(--fg)}
+.composer-icon svg,.send-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.composer-icon.is-listening{border-color:#ef7676;color:#ef7676;background:#ef76761a}
+.send-button{background:var(--accent);border-color:var(--accent);color:#09211d}
+.send-button:disabled{opacity:.5;cursor:wait}
+.message-audio{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:0;background:transparent;color:var(--accent);font-size:.8rem}
+#app-sidebar{display:flex;flex-direction:column;min-height:100dvh}
+#app-sidebar nav{flex:1}
+.sidebar-account{display:grid;gap:7px;margin-top:auto;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}
+.profile-card{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:1px solid transparent;background:transparent;text-align:left}
+.profile-card:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.profile-card img{width:39px;height:39px;flex:0 0 39px;border-radius:50%;object-fit:cover;background:var(--bg);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
+.profile-copy{min-width:0;display:grid;gap:3px;flex:1}
+.profile-copy strong,.profile-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-copy strong{font-size:.87rem}
+.profile-copy small{font-size:.72rem;opacity:.55}
+.profile-edit{color:var(--accent)}
+.sidebar-account-action{width:100%;padding:10px 12px;border-color:transparent;background:transparent;font-size:.83rem;color:color-mix(in srgb,var(--fg) 78%,transparent)}
+.sidebar-account-action:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.sidebar-account-action.signout-link{color:#e58c8c}
+.sidebar-guest{margin-top:auto;padding:18px 8px 4px;display:flex;align-items:center;gap:9px;font-size:.76rem;opacity:.6}
+#user-bar{display:none!important}
+@media(max-width:650px){#chat.page{height:calc(100dvh - 110px);min-height:420px}.chat-composer{border-radius:19px;padding:9px}.chat-message{width:94%}#app-sidebar{min-height:auto}.sidebar-account{margin-top:14px}.sidebar-guest{display:none}}
