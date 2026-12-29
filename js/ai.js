@@ -53,6 +53,29 @@ function setAuthMode(mode) {
 }
 setAuthMode("signin");
 
+const togglePassword = $("#toggle-password");
+togglePassword?.addEventListener("click", () => {
+  const showing = authPassword.type === "text";
+  authPassword.type = showing ? "password" : "text";
+  togglePassword.setAttribute("aria-pressed", String(!showing));
+  togglePassword.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+  togglePassword.title = showing ? "Mostrar contraseña" : "Ocultar contraseña";
+});
+authPassword.addEventListener("input", () => {
+  const panel = $("#password-strength");
+  const score = [
+    authPassword.value.length >= 8,
+    authPassword.value.length >= 12,
+    /[a-z]/.test(authPassword.value) && /[A-Z]/.test(authPassword.value),
+    /\\d/.test(authPassword.value) || /[^A-Za-z0-9]/.test(authPassword.value)
+  ].filter(Boolean).length;
+  const percent = score * 25;
+  $("#password-strength-fill").style.width = percent + "%";
+  $("#password-strength-marker").style.left = percent + "%";
+  $("#password-meter").setAttribute("aria-valuenow", String(score));
+  $("#password-strength-label").textContent = ["Escribe una contraseña","Débil","Aceptable","Buena","Segura"][score];
+});
+
 function displayName(user) {
   return user?.user_metadata?.full_name || user?.user_metadata?.name ||
     user?.email?.split("@")[0] || "Mi cuenta";
