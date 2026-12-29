@@ -1,71 +1,45 @@
 import { supabase } from "./database.js";
 
-const authPanel = document.querySelector("#auth-panel");
-const authForm = document.querySelector("#auth-form");
-const authEmail = document.querySelector("#auth-email");
-const authPassword = document.querySelector("#auth-password");
-const togglePassword = document.querySelector("#toggle-password");
-const passwordMeter = document.querySelector("#password-meter");
-const passwordStrengthFill = document.querySelector("#password-strength-fill");
-const passwordStrengthMarker = document.querySelector("#password-strength-marker");
-const passwordStrengthLabel = document.querySelector("#password-strength-label");
-const passwordStrengthPanel = document.querySelector("#password-strength");
-const authTitle = document.querySelector("#auth-title");
-const authSubmitButton = document.querySelector("#auth-submit-button");
+const $ = selector => document.querySelector(selector);
+const authPanel = $("#auth-panel");
+const authForm = $("#auth-form");
+const authEmail = $("#auth-email");
+const authPassword = $("#auth-password");
+const authStatus = $("#auth-status");
+const authTitle = $("#auth-title");
+const authSubmitButton = $("#auth-submit-button");
+const signupButton = $("#signup-button");
+const githubLoginButton = $("#github-login-button");
+const googleLoginButton = $("#google-login-button");
+const topLoginButton = $("#top-login-button");
+const topSignupButton = $("#top-signup-button");
+const accountActions = $("#account-actions");
+const sidebarAccount = $("#sidebar-account");
+const sidebarGuest = $("#sidebar-guest");
+const profileAvatar = $("#profile-avatar");
+const profileName = $("#profile-name");
+const profileEmail = $("#profile-email");
+const avatarInput = $("#avatar-input");
+const avatarButton = $("#avatar-button");
+const profileSettingsButton = $("#profile-settings-button");
+const profileNameInput = $("#profile-name-input");
+const saveProfileName = $("#save-profile-name");
+const profileSettingsStatus = $("#profile-settings-status");
+const signoutButton = $("#signout-button");
+const chatSection = $("#chat");
+const chatForm = $("#chat-form");
+const messageInput = $("#message");
+const status = $("#status");
+const sendButton = $("#send-button");
+const voiceInputButton = $("#voice-input-button");
+const conversation = $("#conversation");
+const chatWelcome = $("#chat-welcome");
+
 let authMode = "signin";
 let currentSession = null;
 let historyUserId = null;
 let historyLoadId = 0;
-const authStatus = document.querySelector("#auth-status");
-const signupButton = document.querySelector("#signup-button");
-const githubLoginButton = document.querySelector("#github-login-button");
-const googleLoginButton = document.querySelector("#google-login-button");
-const topLoginButton = document.querySelector("#top-login-button");
-const topSignupButton = document.querySelector("#top-signup-button");
-const accountActions = document.querySelector("#account-actions");
-const signoutButton = document.querySelector("#signout-button");
-const userBar = document.querySelector("#user-bar");
-const userEmail = document.querySelector("#user-email");
-const chatSection = document.querySelector("#chat");
-const chatForm = document.querySelector("#chat-form");
-const messageInput = document.querySelector("#message");
-const status = document.querySelector("#status");
-const sendButton = document.querySelector("#send-button");
-const conversation = document.querySelector("#conversation");
-
-function updatePasswordStrength() {
-  const password = authPassword.value;
-  let score = 0;
-
-  if (password.length >= 8) score++;
-  if (password.length >= 12) score++;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-  if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
-
-  const percent = score === 0 ? 0 : (score / 4) * 100;
-  const color = score <= 1 ? "#ef4444" : score === 2 ? "#eab308" : score === 3 ? "#84cc16" : "#22c55e";
-  passwordStrengthFill.style.width = `${percent}%`;
-  passwordStrengthFill.style.backgroundColor = color;
-  passwordStrengthMarker.style.left = `${Math.max(0, Math.min(100, percent))}%`;
-  passwordStrengthMarker.style.backgroundColor = color;
-  passwordMeter.setAttribute("aria-valuenow", String(score));
-
-  const labels = ["Escribe una contraseña", "Débil", "Aceptable", "Buena", "Segura"];
-  passwordStrengthLabel.textContent = labels[score];
-  passwordStrengthLabel.style.color = password ? color : "var(--muted, #aaa)";
-}
-
-togglePassword.addEventListener("click", () => {
-  const showing = authPassword.type === "text";
-  authPassword.type = showing ? "password" : "text";
-  togglePassword.setAttribute("aria-pressed", String(!showing));
-  togglePassword.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
-  togglePassword.title = showing ? "Mostrar contraseña" : "Ocultar contraseña";
-  authPassword.focus();
-});
-
-authPassword.addEventListener("input", updatePasswordStrength);
-updatePasswordStrength();
+let recognition = null;
 
 function setAuthMode(mode) {
   authMode = mode;
@@ -73,30 +47,43 @@ function setAuthMode(mode) {
   authTitle.textContent = registering ? "Crear tu cuenta de MathIA" : "Inicia sesión para continuar";
   authSubmitButton.textContent = registering ? "Registrarme" : "Iniciar sesión";
   signupButton.textContent = registering ? "Ya tengo cuenta" : "Crear cuenta";
-  passwordStrengthPanel.hidden = !registering;
+  $("#password-strength").hidden = !registering;
   authPassword.autocomplete = registering ? "new-password" : "current-password";
-  authStatus.textContent = registering
-    ? "Elige una contraseña y revisa su indicador de seguridad."
-    : "";
-  updatePasswordStrength();
+  authStatus.textContent = "";
+}
+setAuthMode("signin");
+
+function displayName(user) {
+  return user?.user_metadata?.full_name || user?.user_metadata?.name ||
+    user?.email?.split("@")[0] || "Mi cuenta";
 }
 
-setAuthMode("signin");
+function updateProfileUI(user) {
+  const name = displayName(user);
+  profileName.textContent = name;
+  profileEmail.textContent = user.email || "Cuenta conectada";
+  profileNameInput.value = user.user_metadata?.full_name || user.user_metadata?.name || "";
+  const avatar = user.user_metadata?.avatar_url;
+  if (avatar) {
+    profileAvatar.src = avatar;
+  } else {
+    profileAvatar.src = "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#263b3a"/><circle cx="40" cy="30" r="14" fill="#24b6a3"/><path d="M14 76c2-17 12-26 26-26s24 9 26 26" fill="#24b6a3"/></svg>'
+    );
+  }
+}
 
 function setSignedIn(session) {
   currentSession = session;
   const user = session?.user;
   const signedIn = Boolean(user && !user.is_anonymous);
-
-  // El chat permanece disponible también para visitantes.
   chatSection.hidden = false;
-  userBar.hidden = !signedIn;
   accountActions.hidden = signedIn;
-  userEmail.textContent = signedIn ? user.email ?? "Sesión activa" : "";
-
-  // El formulario solo aparece cuando el visitante pulsa un botón de cuenta.
+  sidebarAccount.hidden = !signedIn;
+  sidebarGuest.hidden = signedIn;
+  authPanel.hidden = signedIn || authPanel.hidden;
   if (signedIn) {
-    authPanel.hidden = true;
+    updateProfileUI(user);
     if (historyUserId !== user.id) {
       historyUserId = user.id;
       loadChatHistory(user.id);
@@ -106,14 +93,32 @@ function setSignedIn(session) {
     historyLoadId++;
     conversation.replaceChildren();
   }
+  $("#user-bar").hidden = true;
 }
 
-topLoginButton.addEventListener("click", () => {
+function openAuth(mode) {
   authPanel.hidden = false;
-  setAuthMode("signin");
+  setAuthMode(mode);
   authEmail.focus();
   authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
-});
+}
+topLoginButton.addEventListener("click", () => openAuth("signin"));
+topSignupButton.addEventListener("click", () => openAuth("signup"));
+
+function speak(text, button) {
+  if (!("speechSynthesis" in window)) {
+    status.textContent = "La lectura de audio no está disponible en este navegador.";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "es-CO";
+  utterance.rate = 1;
+  utterance.onstart = () => { if (button) button.textContent = "Reproduciendo…"; };
+  utterance.onend = () => { if (button) button.textContent = "Escuchar respuesta"; };
+  utterance.onerror = () => { if (button) button.textContent = "Escuchar respuesta"; };
+  window.speechSynthesis.speak(utterance);
+}
 
 function showMessage(text, kind = "assistant") {
   const article = document.createElement("article");
@@ -123,209 +128,195 @@ function showMessage(text, kind = "assistant") {
   const content = document.createElement("p");
   content.textContent = text;
   article.append(label, content);
+  if (kind === "assistant") {
+    const audio = document.createElement("button");
+    audio.type = "button";
+    audio.className = "message-audio";
+    audio.textContent = "Escuchar respuesta";
+    audio.addEventListener("click", () => speak(text, audio));
+    article.append(audio);
+  }
   conversation.append(article);
   article.scrollIntoView({ behavior: "smooth", block: "end" });
+  chatWelcome.hidden = conversation.children.length > 0;
 }
 
 async function loadChatHistory(userId) {
   const loadId = ++historyLoadId;
-  status.textContent = "Cargando tus conversaciones...";
-
-  const { data, error } = await supabase
-    .from("chat_messages")
-    .select("role, content")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(100);
-
+  status.textContent = "Cargando tus conversaciones…";
+  const { data, error } = await supabase.from("chat_messages")
+    .select("role, content").eq("user_id", userId)
+    .order("created_at", { ascending: true }).limit(100);
   if (loadId !== historyLoadId || historyUserId !== userId) return;
-
   if (error) {
-    console.error("No se pudo cargar el historial:", error.message);
-    status.textContent = "No se pudo cargar el historial. Puedes seguir usando MathIA.";
+    console.error("Historial:", error.message);
+    status.textContent = "No se pudo cargar el historial.";
     return;
   }
-
   conversation.replaceChildren();
-  (data ?? []).reverse().forEach(item => {
-    showMessage(item.content, item.role === "user" ? "user" : "assistant");
-  });
+  (data || []).forEach(item => showMessage(item.content, item.role));
+  chatWelcome.hidden = conversation.children.length > 0;
   status.textContent = "";
 }
 
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
-  if (authMode === "signup") {
-    await createAccount();
-    return;
-  }
-
-  authStatus.textContent = "Verificando cuenta...";
   const email = authEmail.value.trim();
   const password = authPassword.value;
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    const errorCode = error.code || "";
-    const errorMessage = (error.message || "").toLowerCase();
-    if (errorCode === "email_not_confirmed" || errorMessage.includes("email not confirmed")) {
-      authStatus.textContent = "Tu correo todavía no está confirmado. Revisa tu bandeja de entrada y confirma el registro desde el mensaje de Supabase.";
-    } else {
-      authStatus.textContent = "No se pudo iniciar sesión. Comprueba que el correo sea el mismo con el que creaste la cuenta y que la contraseña esté escrita correctamente.";
-    }
-    console.error("Error de inicio de sesión:", error.message);
+  authStatus.textContent = authMode === "signup" ? "Creando cuenta…" : "Verificando cuenta…";
+  const result = authMode === "signup"
+    ? await supabase.auth.signUp({ email, password })
+    : await supabase.auth.signInWithPassword({ email, password });
+  if (result.error) {
+    authStatus.textContent = result.error.message;
     return;
   }
-
-  authStatus.textContent = "";
-  authForm.reset();
-  setAuthMode("signin");
-  setSignedIn(data.session);
+  if (authMode === "signup" && !result.data.session) {
+    authStatus.textContent = "Cuenta creada. Revisa tu correo para confirmar el registro.";
+    return;
+  }
+  authPanel.hidden = true;
+  if (result.data.session) setSignedIn(result.data.session);
 });
 
-async function createAccount() {
-  authStatus.textContent = "Creando cuenta...";
-  const email = authEmail.value.trim();
-  const password = authPassword.value;
+signupButton.addEventListener("click", () => setAuthMode(authMode === "signup" ? "signin" : "signup"));
 
-  if (!email || password.length < 6) {
-    authStatus.textContent = "Escribe un correo válido y una contraseña de al menos 6 caracteres.";
-    return;
-  }
-
-  const { data, error } = await supabase.auth.signUp({ email, password });
-
-  if (error) {
-    authStatus.textContent = "No se pudo crear la cuenta. Revisa los datos e inténtalo otra vez.";
-    console.error("Error de registro:", error.message);
-    return;
-  }
-
-  // Después del registro, dejar al usuario en la pantalla de inicio de sesión.
-  // Si Supabase inició la sesión automáticamente, la cerramos para respetar ese flujo.
-  if (data.session) {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      console.error("La cuenta se creó, pero no se pudo cerrar la sesión automática:", signOutError.message);
-    }
-  }
-
-  setSignedIn(null);
-  authPassword.value = "";
-  setAuthMode("signin");
-  authEmail.value = email;
-  authStatus.textContent = data.session
-    ? "¡Cuenta creada exitosamente! Ahora inicia sesión con tu correo y contraseña."
-    : "¡Cuenta creada exitosamente! Revisa tu correo para confirmar el registro y después inicia sesión.";
-}
-if (githubLoginButton) {
-  githubLoginButton.addEventListener("click", async () => {
-    githubLoginButton.disabled = true;
-    authStatus.textContent = "Conectando con GitHub...";
-
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "github",
-        options: {
-          redirectTo: window.location.origin + window.location.pathname
-        }
-      });
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error al iniciar sesión con GitHub:", error);
-      authStatus.textContent = "No se pudo conectar con GitHub. Comprueba que el proveedor esté habilitado en Supabase.";
-      githubLoginButton.disabled = false;
-    }
+async function oauth(provider, button) {
+  button.disabled = true;
+  authStatus.textContent = `Conectando con ${provider === "github" ? "GitHub" : "Google"}…`;
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.origin + window.location.pathname }
   });
-} else {
-  console.warn("MathIA: no se encontró el botón #github-login-button en esta página.");
+  if (error) {
+    authStatus.textContent = error.message;
+    button.disabled = false;
+  }
 }
+githubLoginButton?.addEventListener("click", () => oauth("github", githubLoginButton));
+googleLoginButton?.addEventListener("click", () => oauth("google", googleLoginButton));
 
-if (googleLoginButton) {
-  googleLoginButton.addEventListener("click", async () => {
-    googleLoginButton.disabled = true;
-    authStatus.textContent = "Conectando con Google...";
-
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: window.location.origin + window.location.pathname
-        }
-      });
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error al iniciar sesión con Google:", error);
-      authStatus.textContent = "No se pudo conectar con Google. Comprueba que el proveedor esté habilitado en Supabase.";
-      googleLoginButton.disabled = false;
-    }
-  });
-} else {
-  console.warn("MathIA: no se encontró el botón #google-login-button en esta página.");
-}
-
-signupButton.addEventListener("click", () => {
-  setAuthMode(authMode === "signup" ? "signin" : "signup");
-});
-
-topSignupButton.addEventListener("click", () => {
-  authPanel.hidden = false;
-  setAuthMode("signup");
-  authEmail.focus();
-  authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
-});
-
-signoutButton.addEventListener("click", async () => {
+signoutButton?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
-  if (error) {
-    status.textContent = "No se pudo cerrar la sesión.";
-    console.error("Error al cerrar sesión:", error.message);
+  if (error) status.textContent = "No se pudo cerrar la sesión: " + error.message;
+  else {
+    conversation.replaceChildren();
+    chatWelcome.hidden = false;
+    authPanel.hidden = true;
   }
+});
+
+profileSettingsButton?.addEventListener("click", () => {
+  $('[data-page="settings"]').click();
+  profileNameInput.focus();
+});
+
+saveProfileName?.addEventListener("click", async () => {
+  if (!currentSession?.user) return;
+  const fullName = profileNameInput.value.trim();
+  if (!fullName) {
+    profileSettingsStatus.textContent = "Escribe un nombre para tu perfil.";
+    return;
+  }
+  const { data, error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+  profileSettingsStatus.textContent = error ? error.message : "Nombre actualizado.";
+  if (!error) updateProfileUI(data.user);
+});
+
+avatarButton?.addEventListener("click", () => avatarInput.click());
+avatarInput?.addEventListener("change", async () => {
+  const file = avatarInput.files?.[0];
+  if (!file || !currentSession?.user) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    profileSettingsStatus.textContent = "Elige una imagen JPG, PNG o WEBP de máximo 2 MB.";
+    avatarInput.value = "";
+    return;
+  }
+  profileSettingsStatus.textContent = "Actualizando foto…";
+  const extension = file.type.split("/")[1].replace("jpeg", "jpg");
+  const path = `${currentSession.user.id}/avatar.${extension}`;
+  const { error: uploadError } = await supabase.storage.from("profile-avatars").upload(path, file, {
+    upsert: true, contentType: file.type, cacheControl: "3600"
+  });
+  if (uploadError) {
+    profileSettingsStatus.textContent = "No se pudo subir la foto: " + uploadError.message;
+    return;
+  }
+  const { data: urlData } = supabase.storage.from("profile-avatars").getPublicUrl(path);
+  const avatarUrl = urlData.publicUrl + "?v=" + Date.now();
+  const { data, error } = await supabase.auth.updateUser({ data: { avatar_url: avatarUrl } });
+  profileSettingsStatus.textContent = error ? error.message : "Foto de perfil actualizada.";
+  if (!error) updateProfileUI(data.user);
+  avatarInput.value = "";
 });
 
 chatForm.addEventListener("submit", async event => {
   event.preventDefault();
   const message = messageInput.value.trim();
   if (!message) return;
-
   if (!currentSession?.user || currentSession.user.is_anonymous) {
-    status.textContent = "Puedes explorar MathIA. Para enviar mensajes, inicia sesión o regístrate.";
-    authPanel.hidden = false;
-    setAuthMode("signin");
-    authEmail.focus();
+    status.textContent = "Inicia sesión para conversar y guardar tu historial.";
+    openAuth("signin");
     return;
   }
 
   sendButton.disabled = true;
-  sendButton.textContent = "Pensando...";
-  status.textContent = "MathIA está preparando una respuesta.";
+  sendButton.innerHTML = '<span class="send-spinner" aria-hidden="true"></span>';
+  status.textContent = "MathIA está pensando…";
   showMessage(message, "user");
+  messageInput.value = "";
+  messageInput.style.height = "auto";
 
   try {
-    const { data, error } = await supabase.functions.invoke("mathia-chat", {
-      body: { message }
-    });
-
+    const { data, error } = await supabase.functions.invoke("mathia-chat", { body: { message } });
     if (error) {
-      console.error("Error de la función MathIA:", error.message);
-      throw new Error("No se pudo contactar con MathIA. Comprueba tu sesión e inténtalo otra vez.");
+      let detail = "";
+      try { detail = (await error.context.clone().json()).error || ""; } catch {}
+      throw new Error(detail || error.message || "No se pudo contactar con MathIA.");
     }
-
     if (!data?.answer) throw new Error(data?.error || "MathIA no devolvió una respuesta.");
-
     showMessage(data.answer, "assistant");
     status.textContent = "";
-    messageInput.value = "";
   } catch (error) {
+    console.error("MathIA:", error);
     status.textContent = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
   } finally {
     sendButton.disabled = false;
-    sendButton.innerHTML = 'Enviar <span aria-hidden="true">↗</span>';
+    sendButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg>';
     messageInput.focus();
   }
 });
+
+messageInput.addEventListener("input", () => {
+  messageInput.style.height = "auto";
+  messageInput.style.height = Math.min(messageInput.scrollHeight, 180) + "px";
+});
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "es-CO";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.onstart = () => voiceInputButton.classList.add("is-listening");
+  recognition.onend = () => voiceInputButton.classList.remove("is-listening");
+  recognition.onerror = () => {
+    voiceInputButton.classList.remove("is-listening");
+    status.textContent = "No se pudo activar el micrófono. Revisa los permisos del navegador.";
+  };
+  recognition.onresult = event => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+    messageInput.value = transcript;
+    messageInput.dispatchEvent(new Event("input"));
+  };
+  voiceInputButton.addEventListener("click", () => {
+    try { recognition.start(); } catch { recognition.stop(); }
+  });
+} else {
+  voiceInputButton.disabled = true;
+  voiceInputButton.title = "El dictado no es compatible con este navegador";
+}
 
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session));
 const { data: { session } } = await supabase.auth.getSession();
