@@ -1,0 +1,35 @@
+/* Barra lateral plegable de MathIA */
+:root { --sidebar-width: 252px; }
+.sidebar-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:34px; }
+.sidebar-heading .brand { margin:0; padding:0 10px; text-decoration:none; }
+.sidebar-toggle { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border:1px solid transparent; border-radius:11px; background:transparent; color:var(--fg); cursor:pointer; }
+.sidebar-toggle:hover { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
+.sidebar-toggle svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.sidebar-open { flex:0 0 40px; color:var(--accent); }
+.topbar { display:flex; align-items:center; gap:14px; min-height:42px; margin:0 auto 36px; width:100%; max-width:900px; }
+.topbar-label { color:var(--fg); opacity:.55; font-size:.86rem; letter-spacing:.02em; }
+.sidebar-footer { display:flex; align-items:center; gap:9px; margin:0 10px; padding-top:22px; color:var(--fg); opacity:.55; font-size:.78rem; }
+.status-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
+body.sidebar-collapsed aside { width:0; min-width:0; padding-left:0; padding-right:0; border:0; overflow:hidden; opacity:0; pointer-events:none; }
+body.sidebar-collapsed .sidebar-open { display:inline-flex; }
+body:not(.sidebar-collapsed) .sidebar-open { display:none; }
+aside { overflow:hidden; transition:width .24s ease, padding .24s ease, opacity .18s ease; }
+.page-heading { display:flex; flex-direction:column; gap:12px; }
+.eyebrow { color:var(--accent); font-size:.72rem; font-weight:700; letter-spacing:.16em; }
+#chat-form { padding:22px; border:1px solid color-mix(in srgb, var(--fg) 12%, transparent); border-radius:20px; background:var(--panel); }
+#chat-form textarea { background:color-mix(in srgb, var(--bg) 72%, var(--panel)); }
+.form-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.helper-text { color:var(--fg); opacity:.48; font-size:.78rem; }
+#chat-form button[type="submit"] { display:inline-flex; align-items:center; gap:12px; padding:12px 20px; }
+.settings-panel { display:grid; gap:16px; padding:22px; border:1px solid color-mix(in srgb, var(--fg) 12%, transparent); border-radius:18px; background:var(--panel); }
+#status { padding:12px 14px; border-left:3px solid var(--accent); border-radius:6px; background:var(--panel); }
+@media (max-width:650px) {
+  .sidebar-heading { margin-bottom:16px; }
+  .sidebar-footer { display:none; }
+  .topbar { margin-bottom:24px; }
+  body.sidebar-collapsed aside { height:0; padding-top:0; padding-bottom:0; }
+  body:not(.sidebar-collapsed) aside { height:auto; }
+  .form-footer { align-items:flex-start; flex-direction:column; }
+  #chat-form button[type="submit"] { align-self:flex-end; }
+}
+@media (prefers-reduced-motion:reduce) { aside { transition:none; } }
