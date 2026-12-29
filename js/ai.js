@@ -4,6 +4,10 @@ const authPanel = document.querySelector("#auth-panel");
 const authForm = document.querySelector("#auth-form");
 const authEmail = document.querySelector("#auth-email");
 const authPassword = document.querySelector("#auth-password");
+const passwordMeter = document.querySelector("#password-meter");
+const passwordStrengthFill = document.querySelector("#password-strength-fill");
+const passwordStrengthMarker = document.querySelector("#password-strength-marker");
+const passwordStrengthLabel = document.querySelector("#password-strength-label");
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
 const topLoginButton = document.querySelector("#top-login-button");
@@ -18,6 +22,31 @@ const messageInput = document.querySelector("#message");
 const status = document.querySelector("#status");
 const sendButton = document.querySelector("#send-button");
 const conversation = document.querySelector("#conversation");
+
+function updatePasswordStrength() {
+  const password = authPassword.value;
+  let score = 0;
+
+  if (password.length >= 8) score++;
+  if (password.length >= 12) score++;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+  if (/\\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
+
+  const percent = score === 0 ? 0 : (score / 4) * 100;
+  const color = score <= 1 ? "#ef4444" : score === 2 ? "#eab308" : score === 3 ? "#84cc16" : "#22c55e";
+  passwordStrengthFill.style.width = `${percent}%`;
+  passwordStrengthFill.style.backgroundColor = color;
+  passwordStrengthMarker.style.left = `${Math.max(0, Math.min(100, percent))}%`;
+  passwordStrengthMarker.style.backgroundColor = color;
+  passwordMeter.setAttribute("aria-valuenow", String(score));
+
+  const labels = ["Escribe una contraseña", "Débil", "Aceptable", "Buena", "Segura"];
+  passwordStrengthLabel.textContent = labels[score];
+  passwordStrengthLabel.style.color = password ? color : "var(--muted, #aaa)";
+}
+
+authPassword.addEventListener("input", updatePasswordStrength);
+updatePasswordStrength();
 
 function setSignedIn(session) {
   const signedIn = Boolean(session?.user);
