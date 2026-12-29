@@ -6,6 +6,9 @@ const authEmail = document.querySelector("#auth-email");
 const authPassword = document.querySelector("#auth-password");
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
+const topLoginButton = document.querySelector("#top-login-button");
+const topSignupButton = document.querySelector("#top-signup-button");
+const accountActions = document.querySelector("#account-actions");
 const signoutButton = document.querySelector("#signout-button");
 const userBar = document.querySelector("#user-bar");
 const userEmail = document.querySelector("#user-email");
@@ -20,10 +23,23 @@ function setSignedIn(session) {
   const signedIn = Boolean(session?.user);
   authPanel.hidden = signedIn;
   userBar.hidden = !signedIn;
+  accountActions.hidden = signedIn;
   chatSection.hidden = !signedIn;
   userEmail.textContent = signedIn ? session.user.email ?? "Sesión activa" : "";
   if (!signedIn) conversation.replaceChildren();
 }
+
+topLoginButton.addEventListener("click", () => {
+  authPanel.hidden = false;
+  authEmail.focus();
+  authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+topSignupButton.addEventListener("click", () => {
+  authPanel.hidden = false;
+  authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+  authEmail.focus();
+});
 
 function showMessage(text, kind = "assistant") {
   const article = document.createElement("article");
@@ -55,7 +71,7 @@ authForm.addEventListener("submit", async event => {
   setSignedIn(data.session);
 });
 
-signupButton.addEventListener("click", async () => {
+async function createAccount() {
   authStatus.textContent = "Creando cuenta...";
   const email = authEmail.value.trim();
   const password = authPassword.value;
@@ -80,6 +96,14 @@ signupButton.addEventListener("click", async () => {
   } else {
     authStatus.textContent = "Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.";
   }
+}
+
+signupButton.addEventListener("click", createAccount);
+topSignupButton.addEventListener("click", () => {
+  authPanel.hidden = false;
+  authStatus.textContent = "Completa el correo y la contraseña; después pulsa Crear cuenta.";
+  authEmail.focus();
+  authPanel.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 signoutButton.addEventListener("click", async () => {
@@ -110,9 +134,7 @@ chatForm.addEventListener("submit", async event => {
       throw new Error("No se pudo contactar con MathIA. Comprueba tu sesión e inténtalo otra vez.");
     }
 
-    if (!data?.answer) {
-      throw new Error(data?.error || "MathIA no devolvió una respuesta.");
-    }
+    if (!data?.answer) throw new Error(data?.error || "MathIA no devolvió una respuesta.");
 
     showMessage(data.answer, "assistant");
     status.textContent = "";
@@ -126,9 +148,6 @@ chatForm.addEventListener("submit", async event => {
   }
 });
 
-supabase.auth.onAuthStateChange((_event, session) => {
-  setSignedIn(session);
-});
-
+supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session));
 const { data: { session } } = await supabase.auth.getSession();
 setSignedIn(session);
