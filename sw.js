@@ -1,11 +1,14 @@
-const CACHE = "mathia-v2";
+const CACHE = "mathia-v3";
 
 const FILES = [
+  "./",
   "./index.html",
   "./manifest.json",
   "./css/style.css",
+  "./css/sidebar.css",
   "./js/app.js",
   "./js/plugins.js",
+  "./js/sidebar.js",
   "./plugins/catalog.json",
   "./plugins/calculator.js"
 ];
@@ -72,16 +75,6 @@ self.addEventListener("fetch", event => {
         if (home) return home;
       }
 
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
       return Response.error();
     }
   })());
