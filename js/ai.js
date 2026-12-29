@@ -16,6 +16,7 @@ let authMode = "signin";
 let currentSession = null;
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
+const githubLoginButton = document.querySelector("#github-login-button");
 const topLoginButton = document.querySelector("#top-login-button");
 const topSignupButton = document.querySelector("#top-signup-button");
 const accountActions = document.querySelector("#account-actions");
@@ -179,6 +180,26 @@ async function createAccount() {
     ? "¡Cuenta creada exitosamente! Ahora inicia sesión con tu correo y contraseña."
     : "¡Cuenta creada exitosamente! Revisa tu correo para confirmar el registro y después inicia sesión.";
 }
+githubLoginButton.addEventListener("click", async () => {
+  githubLoginButton.disabled = true;
+  authStatus.textContent = "Conectando con GitHub...";
+
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "github",
+      options: {
+        redirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    if (error) throw error;
+  } catch (error) {
+    console.error("Error al iniciar sesión con GitHub:", error);
+    authStatus.textContent = "No se pudo conectar con GitHub. Comprueba que el proveedor esté habilitado en Supabase.";
+    githubLoginButton.disabled = false;
+  }
+});
+
 signupButton.addEventListener("click", () => {
   setAuthMode(authMode === "signup" ? "signin" : "signup");
 });
