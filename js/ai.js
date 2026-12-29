@@ -30,7 +30,7 @@ function updatePasswordStrength() {
   if (password.length >= 8) score++;
   if (password.length >= 12) score++;
   if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-  if (/\\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
+  if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
 
   const percent = score === 0 ? 0 : (score / 4) * 100;
   const color = score <= 1 ? "#ef4444" : score === 2 ? "#eab308" : score === 3 ? "#84cc16" : "#22c55e";
