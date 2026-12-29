@@ -63,3 +63,12 @@
 .password-visibility .eye-closed { display:none; }
 .password-visibility[aria-pressed="true"] .eye-open { display:none; }
 .password-visibility[aria-pressed="true"] .eye-closed { display:block; }
+
+
+/* Acceso con GitHub */
+.auth-divider { display:flex; align-items:center; gap:12px; margin:18px 0 14px; color:var(--muted,#999); font-size:.76rem; }
+.auth-divider::before,.auth-divider::after { content:""; height:1px; flex:1; background:rgba(128,128,128,.25); }
+.github-login-button { display:flex; align-items:center; justify-content:center; gap:11px; width:100%; padding:13px 16px; border:1px solid rgba(128,128,128,.35); border-radius:11px; background:#171717; color:#fff; font:inherit; font-weight:650; text-align:center; transition:border-color .16s ease,background .16s ease; }
+.github-login-button:hover { border-color:var(--accent); background:#202020; }
+.github-login-button svg { width:20px; height:20px; fill:currentColor; }
+.github-login-button:disabled { opacity:.65; cursor:wait; }
