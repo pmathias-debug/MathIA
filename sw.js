@@ -1,4 +1,4 @@
-const CACHE = "mathia-v5";
+const CACHE = "mathia-v6";
 const FILES = [
   "./", "./index.html", "./manifest.json",
   "./css/style.css", "./css/sidebar.css", "./css/auth.css",
