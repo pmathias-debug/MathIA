@@ -4,6 +4,7 @@ const authPanel = document.querySelector("#auth-panel");
 const authForm = document.querySelector("#auth-form");
 const authEmail = document.querySelector("#auth-email");
 const authPassword = document.querySelector("#auth-password");
+const togglePassword = document.querySelector("#toggle-password");
 const passwordMeter = document.querySelector("#password-meter");
 const passwordStrengthFill = document.querySelector("#password-strength-fill");
 const passwordStrengthMarker = document.querySelector("#password-strength-marker");
@@ -48,6 +49,15 @@ function updatePasswordStrength() {
   passwordStrengthLabel.textContent = labels[score];
   passwordStrengthLabel.style.color = password ? color : "var(--muted, #aaa)";
 }
+
+togglePassword.addEventListener("click", () => {
+  const showing = authPassword.type === "text";
+  authPassword.type = showing ? "password" : "text";
+  togglePassword.setAttribute("aria-pressed", String(!showing));
+  togglePassword.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+  togglePassword.title = showing ? "Mostrar contraseña" : "Ocultar contraseña";
+  authPassword.focus();
+});
 
 authPassword.addEventListener("input", updatePasswordStrength);
 updatePasswordStrength();
@@ -110,7 +120,13 @@ authForm.addEventListener("submit", async event => {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    authStatus.textContent = "No se pudo iniciar sesión. Revisa el correo y la contraseña.";
+    const errorCode = error.code || "";
+    const errorMessage = (error.message || "").toLowerCase();
+    if (errorCode === "email_not_confirmed" || errorMessage.includes("email not confirmed")) {
+      authStatus.textContent = "Tu correo todavía no está confirmado. Revisa tu bandeja de entrada y confirma el registro desde el mensaje de Supabase.";
+    } else {
+      authStatus.textContent = "No se pudo iniciar sesión. Comprueba que el correo sea el mismo con el que creaste la cuenta y que la contraseña esté escrita correctamente.";
+    }
     console.error("Error de inicio de sesión:", error.message);
     return;
   }
