@@ -17,6 +17,7 @@ let currentSession = null;
 const authStatus = document.querySelector("#auth-status");
 const signupButton = document.querySelector("#signup-button");
 const githubLoginButton = document.querySelector("#github-login-button");
+const googleLoginButton = document.querySelector("#google-login-button");
 const topLoginButton = document.querySelector("#top-login-button");
 const topSignupButton = document.querySelector("#top-signup-button");
 const accountActions = document.querySelector("#account-actions");
@@ -202,6 +203,30 @@ if (githubLoginButton) {
   });
 } else {
   console.warn("MathIA: no se encontró el botón #github-login-button en esta página.");
+}
+
+if (googleLoginButton) {
+  googleLoginButton.addEventListener("click", async () => {
+    googleLoginButton.disabled = true;
+    authStatus.textContent = "Conectando con Google...";
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      console.error("Error al iniciar sesión con Google:", error);
+      authStatus.textContent = "No se pudo conectar con Google. Comprueba que el proveedor esté habilitado en Supabase.";
+      googleLoginButton.disabled = false;
+    }
+  });
+} else {
+  console.warn("MathIA: no se encontró el botón #google-login-button en esta página.");
 }
 
 signupButton.addEventListener("click", () => {
