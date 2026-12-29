@@ -27,3 +27,23 @@
 .chat-message p { white-space:pre-wrap; line-height:1.65; margin:8px 0 0; }
 #send-button:disabled { opacity:.65; cursor:wait; }
 [hidden] { display:none !important; }
+
+/* Indicador visual de seguridad de contraseña */
+.password-strength { display:grid; gap:8px; margin:2px 0 8px; }
+.password-strength-track {
+  position:relative; height:7px; width:100%; overflow:visible; border-radius:999px;
+  background:linear-gradient(90deg,#ef4444 0%,#f97316 25%,#eab308 50%,#84cc16 75%,#22c55e 100%);
+}
+.password-strength-fill {
+  position:absolute; inset:0 auto 0 0; width:0; border-radius:999px;
+  transition:width .22s ease, background-color .22s ease;
+}
+.password-strength-marker {
+  position:absolute; top:50%; left:0; width:13px; height:13px; border:2px solid var(--panel,#252525);
+  border-radius:50%; transform:translate(-50%,-50%); background:#ef4444;
+  transition:left .22s ease, background-color .22s ease;
+}
+#password-strength-label { color:var(--muted,#aaa); font-size:.78rem; min-height:1.1em; }
+@media (prefers-reduced-motion:reduce) {
+  .password-strength-fill,.password-strength-marker { transition:none; }
+}
