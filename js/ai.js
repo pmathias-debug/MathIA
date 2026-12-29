@@ -1,0 +1,134 @@
+import { supabase } from "./database.js";
+
+const authPanel = document.querySelector("#auth-panel");
+const authForm = document.querySelector("#auth-form");
+const authEmail = document.querySelector("#auth-email");
+const authPassword = document.querySelector("#auth-password");
+const authStatus = document.querySelector("#auth-status");
+const signupButton = document.querySelector("#signup-button");
+const signoutButton = document.querySelector("#signout-button");
+const userBar = document.querySelector("#user-bar");
+const userEmail = document.querySelector("#user-email");
+const chatSection = document.querySelector("#chat");
+const chatForm = document.querySelector("#chat-form");
+const messageInput = document.querySelector("#message");
+const status = document.querySelector("#status");
+const sendButton = document.querySelector("#send-button");
+const conversation = document.querySelector("#conversation");
+
+function setSignedIn(session) {
+  const signedIn = Boolean(session?.user);
+  authPanel.hidden = signedIn;
+  userBar.hidden = !signedIn;
+  chatSection.hidden = !signedIn;
+  userEmail.textContent = signedIn ? session.user.email ?? "Sesión activa" : "";
+  if (!signedIn) conversation.replaceChildren();
+}
+
+function showMessage(text, kind = "assistant") {
+  const article = document.createElement("article");
+  article.className = `chat-message chat-message-${kind}`;
+  const label = document.createElement("strong");
+  label.textContent = kind === "user" ? "Tú" : "MathIA";
+  const content = document.createElement("p");
+  content.textContent = text;
+  article.append(label, content);
+  conversation.append(article);
+  article.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  authStatus.textContent = "Verificando cuenta...";
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    authStatus.textContent = "No se pudo iniciar sesión. Revisa el correo y la contraseña.";
+    console.error("Error de inicio de sesión:", error.message);
+    return;
+  }
+
+  authStatus.textContent = "";
+  authForm.reset();
+  setSignedIn(data.session);
+});
+
+signupButton.addEventListener("click", async () => {
+  authStatus.textContent = "Creando cuenta...";
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || password.length < 6) {
+    authStatus.textContent = "Escribe un correo válido y una contraseña de al menos 6 caracteres.";
+    return;
+  }
+
+  const { data, error } = await supabase.auth.signUp({ email, password });
+
+  if (error) {
+    authStatus.textContent = "No se pudo crear la cuenta. Revisa los datos e inténtalo otra vez.";
+    console.error("Error de registro:", error.message);
+    return;
+  }
+
+  if (data.session) {
+    authStatus.textContent = "";
+    authForm.reset();
+    setSignedIn(data.session);
+  } else {
+    authStatus.textContent = "Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.";
+  }
+});
+
+signoutButton.addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    status.textContent = "No se pudo cerrar la sesión.";
+    console.error("Error al cerrar sesión:", error.message);
+  }
+});
+
+chatForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const message = messageInput.value.trim();
+  if (!message) return;
+
+  sendButton.disabled = true;
+  sendButton.textContent = "Pensando...";
+  status.textContent = "MathIA está preparando una respuesta.";
+  showMessage(message, "user");
+
+  try {
+    const { data, error } = await supabase.functions.invoke("mathia-chat", {
+      body: { message }
+    });
+
+    if (error) {
+      console.error("Error de la función MathIA:", error.message);
+      throw new Error("No se pudo contactar con MathIA. Comprueba tu sesión e inténtalo otra vez.");
+    }
+
+    if (!data?.answer) {
+      throw new Error(data?.error || "MathIA no devolvió una respuesta.");
+    }
+
+    showMessage(data.answer, "assistant");
+    status.textContent = "";
+    messageInput.value = "";
+  } catch (error) {
+    status.textContent = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
+  } finally {
+    sendButton.disabled = false;
+    sendButton.innerHTML = 'Enviar <span aria-hidden="true">↗</span>';
+    messageInput.focus();
+  }
+});
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  setSignedIn(session);
+});
+
+const { data: { session } } = await supabase.auth.getSession();
+setSignedIn(session);
