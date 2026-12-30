@@ -35,6 +35,14 @@ function applyTheme() {
   root.style.setProperty("--panel", `rgb(${panel}, ${panel}, ${panel})`);
   root.style.setProperty("--fg", dark ? "#ffffff" : "#111111");
   root.style.setProperty("--accent", accent.value);
+  const surface = dark ? Math.min(255, panel + 12) : Math.max(0, panel - 12);
+  const surface2 = dark ? Math.min(255, panel + 24) : Math.max(0, panel - 24);
+  root.style.setProperty("--mathia-bg", `rgb(${bg}, ${bg}, ${bg})`);
+  root.style.setProperty("--mathia-sidebar", `rgb(${panel}, ${panel}, ${panel})`);
+  root.style.setProperty("--mathia-surface", `rgb(${surface}, ${surface}, ${surface})`);
+  root.style.setProperty("--mathia-surface-2", `rgb(${surface2}, ${surface2}, ${surface2})`);
+  root.style.setProperty("--mathia-text", dark ? "#ffffff" : "#111111");
+  root.style.setProperty("--mathia-accent", accent.value);
   root.style.colorScheme = dark ? "dark" : "light";
 
   writeStorage("mathia-tone", tone.value);
@@ -80,16 +88,6 @@ navButtons.forEach(button => {
 showPage("chat");
 messageInput.value = "";
 
-document.querySelector("#chat-form").addEventListener("submit", event => {
-  event.preventDefault();
-  const message = messageInput.value.trim();
-  if (!message) return;
-
-  const saved = writeStorage("mathia-last-message", message);
-  status.textContent = saved
-    ? "Mensaje guardado en este navegador."
-    : "No se pudo guardar el mensaje en este navegador.";
-});
 
 function syncPlugin(input) {
   const key = `mathia-plugin-${input.dataset.plugin}`;
