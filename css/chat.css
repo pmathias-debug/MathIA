@@ -57,3 +57,35 @@
 #app-sidebar .profile-card{min-width:0}
 #app-sidebar .profile-card img{object-fit:cover}
 @media(max-width:650px){#app-sidebar .sidebar-account{display:grid;grid-template-columns:1fr 1fr}.profile-card{grid-column:1/-1}.sidebar-guest{display:flex}}
+
+
+/* Presentación del chat: burbuja para el usuario y respuesta limpia de MathIA */
+.chat-message-user{
+  width:fit-content;
+  max-width:min(88%,760px);
+  align-self:flex-end;
+  border-radius:20px 20px 5px 20px;
+  padding:13px 17px;
+}
+.chat-message-assistant{
+  width:100%;
+  max-width:100%;
+  align-self:stretch;
+  padding:2px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.chat-message-assistant strong{
+  font-size:.74rem;
+  font-weight:700;
+}
+.chat-message-assistant p{
+  margin:0;
+  line-height:1.75;
+}
+@media(max-width:650px){
+  .chat-message-user{max-width:94%}
+  .chat-message-assistant{width:100%}
+}
