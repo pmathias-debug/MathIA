@@ -78,7 +78,7 @@ navButtons.forEach(button => {
 });
 
 showPage("chat");
-messageInput.value = readStorage("mathia-last-message");
+messageInput.value = "";
 
 document.querySelector("#chat-form").addEventListener("submit", event => {
   event.preventDefault();
