@@ -360,3 +360,57 @@ input[type="color"] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Proyectos externos: sección Más */
+.project-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  color: var(--fg);
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: var(--radius);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.project-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.project-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 15px;
+  color: #10211e;
+  background: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.project-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.project-copy strong {
+  font-size: 1.05rem;
+}
+.project-copy small {
+  color: rgba(255, 255, 255, 0.72);
+}
+.project-url {
+  color: var(--accent);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.project-open {
+  color: var(--accent);
+  font-size: 1.25rem;
+}
