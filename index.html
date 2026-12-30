@@ -36,6 +36,10 @@
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
         Más
       </button>
+      <button type="button" data-page="recents">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Recientes
+      </button>
       <button type="button" data-page="settings">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
         Configuración
@@ -124,6 +128,11 @@
         <span class="project-copy"><strong>React Bio</strong><small>Laboratorio químico virtual y simulador educativo.</small><span class="project-url">pmathias-debug.github.io/React-Bio</span></span>
         <span class="project-open" aria-hidden="true">↗</span>
       </a>
+    </section>
+
+    <section id="recents" class="page" hidden>
+      <div class="page-heading"><span class="eyebrow">TU ACTIVIDAD</span><h1>Recientes</h1><p>Los mensajes que has enviado a MathIA, guardados en tu cuenta.</p></div>
+      <div id="recent-list" class="recent-list" aria-live="polite"><p class="recent-empty">Tus conversaciones recientes aparecerán aquí.</p></div>
     </section>
 
     <section id="settings" class="page" hidden>
