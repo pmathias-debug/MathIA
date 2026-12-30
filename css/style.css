@@ -415,17 +415,3 @@ input[type="color"] {
   font-size: 1.25rem;
 }
 
-
-/* Configuración por secciones */
-.settings-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.settings-tab{padding:10px 15px;border-color:transparent;background:transparent;color:var(--fg);opacity:.68}
-.settings-tab.is-active{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 13%,var(--panel));color:var(--accent);opacity:1}
-.settings-section-title{margin:0;font-size:1.05rem}
-.settings-description{color:color-mix(in srgb,var(--fg) 62%,transparent)}
-.pet-setting-toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid color-mix(in srgb,var(--fg) 12%,transparent);border-bottom:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}
-.pet-setting-toggle span{display:grid;gap:4px}
-.pet-setting-toggle small{opacity:.6}
-.pet-setting-toggle input{width:20px;height:20px}
-.pet-choice{width:100%;padding:12px 14px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:11px;background:var(--bg);color:var(--fg)}
-#pet-settings-status{min-height:1.2em;color:var(--accent);font-size:.82rem}
-#pet-settings-status:empty{display:none}
