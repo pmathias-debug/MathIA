@@ -18,6 +18,7 @@
   <script src="./js/plugins.js" defer></script>
   <script src="./js/sidebar.js" defer></script>
   <script src="./js/app.js" defer></script>
+  <script src="./js/pets.js" defer></script>
   <script type="module" src="./js/ai.js"></script>
 </head>
 <body>
@@ -117,6 +118,10 @@
     <section id="chat" class="page" hidden>
       <div class="chat-welcome" id="chat-welcome"><span class="eyebrow">TU ASISTENTE INTELIGENTE</span><h1>¿Qué vamos a crear hoy?</h1><p>Pregunta, aprende y convierte tus ideas en proyectos.</p></div>
       <div id="conversation" class="conversation" aria-live="polite"></div>
+      <button id="chat-pet" class="chat-pet" type="button" aria-label="Acariciar mascota" title="Acariciar mascota" data-pet="cat" hidden>
+        <span class="pet-speech" id="pet-speech" role="status" aria-live="polite"></span>
+        <svg class="pet-art" viewBox="0 0 100 100" aria-hidden="true"><path class="pet-ear" d="M23 39 18 13 43 28M57 28 82 13 77 39"/><path class="pet-body" d="M15 55c0-23 15-38 35-38s35 15 35 38v12c0 13-14 22-35 22S15 80 15 67Z"/><path class="pet-detail" d="M35 57h1m28 0h1"/><path class="pet-mouth" d="M45 67q5 5 10 0"/><path class="pet-cheek" d="M26 65h8m32 0h8"/></svg>
+      </button>
       <p id="status" class="chat-status" role="status" aria-live="polite"></p>
       <form id="chat-form" class="chat-composer"><textarea id="message" name="message" rows="1" placeholder="Pregunta a MathIA" aria-label="Pregunta a MathIA" required></textarea><div class="composer-actions"><button type="button" id="voice-input-button" class="composer-icon" aria-label="Dictar mensaje" title="Dictar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg></button><button type="submit" id="send-button" class="send-button" aria-label="Enviar mensaje" title="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button></div></form>
     </section>
@@ -136,8 +141,13 @@
     </section>
 
     <section id="settings" class="page" hidden>
-      <div class="page-heading"><span class="eyebrow">PERSONALIZACIÓN</span><h1>Apariencia</h1><p>Ajusta el aspecto de tu espacio de trabajo.</p></div>
-      <div class="settings-panel">
+      <div class="page-heading"><span class="eyebrow">PREFERENCIAS</span><h1>Configuración</h1><p>Personaliza tu espacio de trabajo.</p></div>
+      <div class="settings-tabs" role="tablist" aria-label="Opciones de configuración">
+        <button type="button" class="settings-tab is-active" data-settings-tab="appearance" role="tab" aria-selected="true">Apariencia</button>
+        <button type="button" class="settings-tab" data-settings-tab="pets" role="tab" aria-selected="false">Mascotas</button>
+      </div>
+      <div class="settings-panel" data-settings-panel="appearance">
+        <h2 class="settings-section-title">Apariencia</h2>
         <label for="profile-name-input">Nombre de perfil</label>
         <input id="profile-name-input" type="text" maxlength="40" placeholder="Tu nombre">
         <button id="save-profile-name" type="button">Guardar nombre</button>
@@ -147,6 +157,14 @@
         <div class="ends"><span>Blanco</span><span>Negro</span></div>
         <label for="accent">Color de acento</label>
         <input id="accent" type="color" value="#24b6a3">
+      </div>
+      <div class="settings-panel" data-settings-panel="pets" hidden>
+        <h2 class="settings-section-title">Tu mascota</h2>
+        <p class="settings-description">Una pequeña compañera que flotará en la esquina del chat. Tócala para acariciarla.</p>
+        <label class="pet-setting-toggle" for="pets-enabled"><span><strong>Mostrar mascota en el chat</strong><small>Puedes activarla o desactivarla cuando quieras.</small></span><input id="pets-enabled" type="checkbox" checked></label>
+        <label for="pet-choice">Elegir mascota</label>
+        <select id="pet-choice" class="pet-choice"><option value="cat">Gato</option><option value="bunny">Conejo</option><option value="axolotl">Ajolote</option></select>
+        <p id="pet-settings-status" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
