@@ -4,18 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <meta name="theme-color" content="#202020">
+  <meta name="theme-color" content="#0b1118">
   <meta name="description" content="MathIA: tu espacio de trabajo para aprender, crear y resolver problemas.">
   <title>MathIA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/sidebar.css">
   <link rel="stylesheet" href="./css/chat.css">
   <link rel="stylesheet" href="./css/auth.css">
-  <script src="./js/plugins.js" defer></script>
   <script src="./js/sidebar.js" defer></script>
   <script src="./js/app.js" defer></script>
   <script type="module" src="./js/ai.js"></script>
@@ -32,10 +31,6 @@
       <button type="button" data-page="chat" aria-current="page">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Nuevo chat
-      </button>
-      <button type="button" data-page="plugins">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-        Complementos
       </button>
       <button type="button" data-page="more">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
@@ -121,10 +116,6 @@
       <form id="chat-form" class="chat-composer"><textarea id="message" name="message" rows="1" placeholder="Pregunta a MathIA" aria-label="Pregunta a MathIA" required></textarea><div class="composer-actions"><button type="button" id="voice-input-button" class="composer-icon" aria-label="Dictar mensaje" title="Dictar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg></button><button type="submit" id="send-button" class="send-button" aria-label="Enviar mensaje" title="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button></div></form>
     </section>
 
-    <section id="plugins" class="page" hidden>
-      <div class="page-heading"><span class="eyebrow">HERRAMIENTAS</span><h1>Complementos</h1><p>Activa las herramientas de MathIA.</p></div>
-      <div id="plugin-list"></div>
-    </section>
 
     <section id="more" class="page" hidden>
       <div class="page-heading"><span class="eyebrow">MIS PROYECTOS</span><h1>Más</h1><p>Accede a otros sitios web creados por mí.</p></div>
