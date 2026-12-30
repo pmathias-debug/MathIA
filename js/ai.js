@@ -67,7 +67,7 @@ authPassword.addEventListener("input", () => {
     authPassword.value.length >= 8,
     authPassword.value.length >= 12,
     /[a-z]/.test(authPassword.value) && /[A-Z]/.test(authPassword.value),
-    /\\d/.test(authPassword.value) || /[^A-Za-z0-9]/.test(authPassword.value)
+    /\d/.test(authPassword.value) || /[^A-Za-z0-9]/.test(authPassword.value)
   ].filter(Boolean).length;
   const percent = score * 25;
   $("#password-strength-fill").style.width = percent + "%";
@@ -109,7 +109,9 @@ function setSignedIn(session) {
     updateProfileUI(user);
     if (historyUserId !== user.id) {
       historyUserId = user.id;
-      clearPreviousHistoryOnce(user);
+      messageInput.value = "";
+      messageInput.style.height = "auto";
+      loadChatHistory(user.id);
     }
   } else {
     historyUserId = null;
@@ -163,43 +165,12 @@ function showMessage(text, kind = "assistant") {
   chatWelcome.hidden = conversation.children.length > 0;
 }
 
-async function clearPreviousHistoryOnce(user) {
-  const alreadyCleared = user.user_metadata?.mathia_history_cleared === true;
-  if (!alreadyCleared) {
-    status.textContent = "Limpiando tu historial anterior…";
-    const { error: deleteError } = await supabase.from("chat_messages")
-      .delete().eq("user_id", user.id);
-    if (deleteError) {
-      console.error("No se pudo limpiar el historial:", deleteError.message);
-      status.textContent = "No se pudo limpiar el historial anterior. " + deleteError.message;
-      return;
-    }
-    const { error: markerError } = await supabase.auth.updateUser({
-      data: { mathia_history_cleared: true }
-    });
-    if (markerError) {
-      console.error("No se pudo guardar la confirmación de limpieza:", markerError.message);
-      status.textContent = "El historial se limpió, pero no se pudo guardar la confirmación. Vuelve a cargar la página.";
-      conversation.replaceChildren();
-      chatWelcome.hidden = false;
-      return;
-    }
-    currentSession = {
-      ...currentSession,
-      user: { ...user, user_metadata: { ...user.user_metadata, mathia_history_cleared: true } }
-    };
-  }
-  messageInput.value = "";
-  messageInput.style.height = "auto";
-  await loadChatHistory(user.id);
-}
-
 async function loadChatHistory(userId) {
   const loadId = ++historyLoadId;
   status.textContent = "";
   const { data, error } = await supabase.from("chat_messages")
     .select("role, content").eq("user_id", userId)
-    .order("created_at", { ascending: true }).limit(100);
+    .order("created_at", { ascending: false }).limit(100);
   if (loadId !== historyLoadId || historyUserId !== userId) return;
   if (error) {
     console.error("Historial:", error.message);
@@ -207,7 +178,7 @@ async function loadChatHistory(userId) {
     return;
   }
   conversation.replaceChildren();
-  (data || []).forEach(item => showMessage(item.content, item.role));
+  (data || []).reverse().forEach(item => showMessage(item.content, item.role));
   chatWelcome.hidden = conversation.children.length > 0;
   status.textContent = "";
 }
@@ -337,6 +308,19 @@ chatForm.addEventListener("submit", async event => {
     sendButton.disabled = false;
 
     messageInput.focus();
+  }
+});
+
+$('nav [data-page="chat"]').addEventListener("click", () => {
+  historyLoadId++;
+  conversation.replaceChildren();
+  chatWelcome.hidden = false;
+});
+
+messageInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    if (!sendButton.disabled) chatForm.requestSubmit();
   }
 });
 
