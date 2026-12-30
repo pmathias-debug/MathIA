@@ -109,7 +109,7 @@ function setSignedIn(session) {
     updateProfileUI(user);
     if (historyUserId !== user.id) {
       historyUserId = user.id;
-      loadChatHistory(user.id);
+      clearPreviousHistoryOnce(user);
     }
   } else {
     historyUserId = null;
@@ -161,6 +161,37 @@ function showMessage(text, kind = "assistant") {
   conversation.append(article);
   article.scrollIntoView({ behavior: "smooth", block: "end" });
   chatWelcome.hidden = conversation.children.length > 0;
+}
+
+async function clearPreviousHistoryOnce(user) {
+  const alreadyCleared = user.user_metadata?.mathia_history_cleared === true;
+  if (!alreadyCleared) {
+    status.textContent = "Limpiando tu historial anterior…";
+    const { error: deleteError } = await supabase.from("chat_messages")
+      .delete().eq("user_id", user.id);
+    if (deleteError) {
+      console.error("No se pudo limpiar el historial:", deleteError.message);
+      status.textContent = "No se pudo limpiar el historial anterior. " + deleteError.message;
+      return;
+    }
+    const { error: markerError } = await supabase.auth.updateUser({
+      data: { mathia_history_cleared: true }
+    });
+    if (markerError) {
+      console.error("No se pudo guardar la confirmación de limpieza:", markerError.message);
+      status.textContent = "El historial se limpió, pero no se pudo guardar la confirmación. Vuelve a cargar la página.";
+      conversation.replaceChildren();
+      chatWelcome.hidden = false;
+      return;
+    }
+    currentSession = {
+      ...currentSession,
+      user: { ...user, user_metadata: { ...user.user_metadata, mathia_history_cleared: true } }
+    };
+  }
+  messageInput.value = "";
+  messageInput.style.height = "auto";
+  await loadChatHistory(user.id);
 }
 
 async function loadChatHistory(userId) {
