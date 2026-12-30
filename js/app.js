@@ -89,36 +89,6 @@ showPage("chat");
 messageInput.value = "";
 
 
-function syncPlugin(input) {
-  const key = `mathia-plugin-${input.dataset.plugin}`;
-  input.checked = readStorage(key, String(input.checked)) === "true";
-}
-
-document.querySelectorAll("input[data-plugin]").forEach(syncPlugin);
-
-const pluginList = document.querySelector("#plugin-list");
-
-if (pluginList) {
-  const observer = new MutationObserver(records => {
-    records.forEach(record => {
-      record.addedNodes.forEach(node => {
-        if (!(node instanceof Element)) return;
-        if (node.matches("input[data-plugin]")) syncPlugin(node);
-        node.querySelectorAll("input[data-plugin]").forEach(syncPlugin);
-      });
-    });
-  });
-
-  observer.observe(pluginList, { childList: true, subtree: true });
-}
-
-document.addEventListener("change", event => {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  if (!input.matches("[data-plugin]")) return;
-
-  writeStorage(`mathia-plugin-${input.dataset.plugin}`, String(input.checked));
-});
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
