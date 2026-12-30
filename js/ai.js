@@ -112,6 +112,7 @@ function setSignedIn(session) {
       messageInput.value = "";
       messageInput.style.height = "auto";
       loadChatHistory(user.id);
+      loadRecentConversations(user.id);
     }
   } else {
     historyUserId = null;
@@ -181,6 +182,71 @@ async function loadChatHistory(userId) {
   (data || []).reverse().forEach(item => showMessage(item.content, item.role));
   chatWelcome.hidden = conversation.children.length > 0;
   status.textContent = "";
+}
+
+async function loadRecentConversations(userId) {
+  const list = $("#recent-list");
+  if (!list || !userId) return;
+  const { data, error } = await supabase.from("chat_messages")
+    .select("role, content, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  if (error) {
+    console.error("Recientes:", error.message);
+    list.replaceChildren();
+    const note = document.createElement("p");
+    note.className = "recent-empty";
+    note.textContent = "No se pudieron cargar tus mensajes recientes.";
+    list.append(note);
+    return;
+  }
+
+  const entries = [];
+  [...(data || [])].reverse().forEach(item => {
+    if (item.role === "user") {
+      entries.push({ prompt: item.content, answer: "", createdAt: item.created_at });
+    } else if (item.role === "assistant" && entries.length) {
+      const last = entries[entries.length - 1];
+      if (!last.answer) last.answer = item.content;
+    }
+  });
+
+  list.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.className = "recent-empty";
+    empty.textContent = "Todavía no tienes mensajes guardados. Cuando hables con MathIA, aparecerán aquí.";
+    list.append(empty);
+    return;
+  }
+
+  entries.reverse().forEach(entry => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recent-item";
+    const copy = document.createElement("span");
+    copy.className = "recent-item-copy";
+    const title = document.createElement("strong");
+    title.textContent = entry.prompt.length > 90 ? entry.prompt.slice(0, 87) + "…" : entry.prompt;
+    const date = document.createElement("small");
+    date.textContent = entry.createdAt
+      ? new Date(entry.createdAt).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" })
+      : "Mensaje guardado";
+    copy.append(title, date);
+    const arrow = document.createElement("span");
+    arrow.className = "recent-item-arrow";
+    arrow.textContent = "›";
+    button.append(copy, arrow);
+    button.addEventListener("click", () => {
+      $('nav [data-page="chat"]').click();
+      status.textContent = "";
+      showMessage(entry.prompt, "user");
+      if (entry.answer) showMessage(entry.answer, "assistant");
+    });
+    list.append(button);
+  });
 }
 
 authForm.addEventListener("submit", async event => {
@@ -305,6 +371,7 @@ chatForm.addEventListener("submit", async event => {
     console.error("MathIA:", error);
     status.textContent = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
   } finally {
+    if (currentSession?.user?.id) loadRecentConversations(currentSession.user.id);
     sendButton.disabled = false;
 
     messageInput.focus();
