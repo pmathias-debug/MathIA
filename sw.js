@@ -1,10 +1,9 @@
-const CACHE = "mathia-v13";
+const CACHE = "mathia-v14";
 const FILES = [
   "./", "./index.html", "./manifest.json",
   "./css/style.css", "./css/sidebar.css", "./css/chat.css", "./css/auth.css",
   "./js/app.js", "./js/config.js", "./js/database.js", "./js/ai.js",
-  "./js/plugins.js", "./js/sidebar.js",
-  "./plugins/catalog.json", "./plugins/calculator.js"
+  "./js/sidebar.js"
 ];
 
 self.addEventListener("install", event => {
