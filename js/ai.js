@@ -165,7 +165,7 @@ function showMessage(text, kind = "assistant") {
 
 async function loadChatHistory(userId) {
   const loadId = ++historyLoadId;
-  status.textContent = "Cargando tus conversaciones…";
+  status.textContent = "";
   const { data, error } = await supabase.from("chat_messages")
     .select("role, content").eq("user_id", userId)
     .order("created_at", { ascending: true }).limit(100);
@@ -283,8 +283,8 @@ chatForm.addEventListener("submit", async event => {
   }
 
   sendButton.disabled = true;
-  sendButton.innerHTML = '<span class="send-spinner" aria-hidden="true"></span>';
-  status.textContent = "MathIA está pensando…";
+
+  status.textContent = "";
   showMessage(message, "user");
   messageInput.value = "";
   messageInput.style.height = "auto";
@@ -304,7 +304,7 @@ chatForm.addEventListener("submit", async event => {
     status.textContent = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
   } finally {
     sendButton.disabled = false;
-    sendButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg>';
+
     messageInput.focus();
   }
 });
